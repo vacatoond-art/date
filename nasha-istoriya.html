@@ -1382,7 +1382,7 @@ async function chapter7(){
     pp.x=7;pp.y=10;pp.px=7*TS;pp.py=10*TS;him.x=7;him.y=11;him.px=7*TS;him.py=11*TS;
     toast("Теперь ты — Волк");chap("САЙРАН");goal("Дойти с ним до кофейни");
     G.objs.forEach(function(o){if(o.name==="kiosk")o.onA=async function(){
-      await talk([["Волк","Мне раф. Без сахара."],["Питерский","Я запомню."],["","Вы гуляете вдоль озера, пока не стемнело."]]);
+      await talk([["Волк","Мне латте на кокосовом."],["Питерский","Я запомню."],["","Вы гуляете вдоль озера, пока не стемнело."]]);
       album("sairan","Сайран");
       await chapter7b()}});
   }
