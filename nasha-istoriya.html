@@ -1675,6 +1675,7 @@ window.__T.go=function(n){begin({astana:astana,bridges:bridges,chapter4:chapter4
 $("bStart").addEventListener("click",function(){begin(prologue)});
 var RESUME={ch1:chapter1,end1:chapter2,ch2:chapter2,ch3:chapter3,ch4:chapter4,ch5:chapter5,ch6:chapter6,end2:chapter7,ch7:chapter7,ch8:chapter8,ch9:chapter9,ch10:chapter10,ch11:chapter11,ch12:chapter12,end3:chapter12};
 $("bCont").addEventListener("click",function(){var k=loadSave();begin(RESUME[k]||chapter1)});
+try{var qm=location.search.match(/ch=(\d+)/);if(qm){save(+qm[1]>0?"ch"+qm[1]:"prologue");if(+qm[1]===0)RESUME.prologue=prologue}}catch(e){}
 var sv=loadSave();if(RESUME[sv])$("bCont").hidden=false;
 })();
 </script>
