@@ -100,7 +100,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;f
       <div class="sub">2016 — 2026</div>
       <button id="bStart">НАЧАТЬ</button>
       <button id="bCont" class="alt" hidden>ПРОДОЛЖИТЬ</button>
-      <div class="sub" style="color:#8f83a8;font-size:.65em">черновик · этап 2</div>
+      <div class="sub" style="color:#8f83a8;font-size:.65em">черновик · этап 3</div>
     </div>
   </div>
   <div id="pad">
@@ -135,7 +135,7 @@ window.addEventListener("resize",layout);layout();
 function rnd(x,y,k){var n=Math.sin(x*12.9898+y*78.233+(k||0)*37.719)*43758.5453;return n-Math.floor(n)}
 
 /* ---------- sprites ---------- */
-var PAL={h:"#efe6c8",k:"#1d1a22",K:"#3a3540",s:"#f7d6c2",S:"#e7b8a2",e:"#3a4a5a",m:"#d98a8a",p:"#f2a7a7",
+var PAL={q:"#d9a3a8",Q:"#c48a90",u:"#c8a27a",x:"#7a2333",z:"#e9e4f2",h:"#efe6c8",k:"#1d1a22",K:"#3a3540",s:"#f7d6c2",S:"#e7b8a2",e:"#3a4a5a",m:"#d98a8a",p:"#f2a7a7",
  b:"#1b1b20",B:"#2c2c34",l:"#5a5a68",g:"#2f8a52",j:"#2a2a36",w:"#e2e2e8",a:"#a0683c",A:"#7a4c2a",
  W:"#f4f4f2",V:"#d8d8d4",J:"#3b4560",n:"#5a3a2a",r:"#c0392b",C:"#7a5a3a",y:"#ffd23f",G:"#26262b",L:"#eaf4fb",o:"#9a9ca6",f:"#c8632a",M:"#e09a90"};
 function mk(rows){
@@ -172,10 +172,22 @@ var SPR={
   nastyaF:mk(swap(HER_F,{h:"n",k:"n",b:"r",B:"r",l:"s",g:"r"})),
   ruslanF:mk(swap(HIM16_F,{a:"k",b:"o",J:"j"})),ruslanB:mk(swap(HIM16_B,{a:"k",b:"o",J:"j"})),
   bossF:mk(swap(HIM16_F,{a:"n",b:"g",J:"j"})),
-  waitF:mk(swap(HIM16_F,{a:"k",b:"k",J:"k"}))
+  waitF:mk(swap(HIM16_F,{a:"k",b:"k",J:"k"})),
+  sumF:mk(swap(HIM16_F,{b:"u",J:"u"}).map(function(r,i){return i<2?"...WWWWWWWWWW...":i===2?"..WWWWWWWWWWWW..":r})),
+  sumB:mk(swap(HIM16_B,{b:"u",J:"u"}).map(function(r,i){return i<3?"...WWWWWWWWWW...":r})),
+  dressF:mk(swap(HER_F,{b:"q",B:"Q",l:"z",g:"o",j:"q"})),dressB:mk(swap(HER_B,{b:"q",B:"Q",g:"o",j:"q"})),
+  bomberF:mk(swap(HER_F,{b:"x",B:"x",l:"x",g:"x"})),bomberB:mk(swap(HER_B,{b:"x",B:"x",g:"x"})),
+  yuliaF:mk(swap(HER_F,{h:"n",k:"n",b:"o",B:"o",l:"o",g:"o"})),
+  dadF:mk(swap(HIM16_F,{a:"s",b:"k",J:"k"})),
+  momF:mk(swap(HER_F,{k:"h",b:"k",B:"k",l:"k",g:"k"})),
+  broF:mk(swap(HIM16_F,{a:"u",b:"k",J:"k"})),
+  sisF:mk(swap(HER_F,{h:"C",k:"C",b:"k",B:"k",l:"k",g:"k"})),
+  comicF:mk(swap(HIM16_F,{a:"k",b:"r"})),
+  fanF:mk(swap(HER_F,{h:"y",k:"y",b:"J",B:"J",l:"J",g:"J"})),fan2F:mk(swap(HIM16_F,{a:"C",b:"g"}))
 };
 
 /* ---------- tiles ---------- */
+var TILE_EXTRA={};
 var SOLID={"#":1,"~":1,F:1,W:1,V:1,N:1,X:1,O:1,G:1,Z:1,R:1,T:1,M:1,B:1,Y:1,S:1};
 function px(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
 function drawTile(c,ch,tx,ty,map){
@@ -217,7 +229,7 @@ function drawTile(c,ch,tx,ty,map){
   case "g":px(c,x,y,16,16,map.gfloor||"#d9dce2");px(c,x,y,16,1,map.gline||"#c6cad2");px(c,x,y,1,16,map.gline||"#c6cad2");break;
   case "S":px(c,x,y,16,16,map.gfloor||"#d9dce2");px(c,x,y,16,14,"#8b5a3c");px(c,x+1,y+1,14,5,"#5a3a22");px(c,x+1,y+7,14,5,"#5a3a22");
     for(i=0;i<6;i++){px(c,x+1+i*2+(i>2?1:0),y+2,2,4,["#e74c3c","#3498db","#f1c40f","#2ecc71","#ffffff","#e67e22"][(i+tx)%6]);px(c,x+2+i*2,y+8,2,4,["#9b59b6","#ffd23f","#e74c3c","#1abc9c","#ecf0f1","#3498db"][(i+ty)%6])}break;
-  default:px(c,x,y,16,16,"#000");
+  default:if(TILE_EXTRA[ch])TILE_EXTRA[ch](c,x,y,map);else px(c,x,y,16,16,"#000");
   }
 }
 
@@ -527,15 +539,15 @@ function miniCube(){
     onA(function(){if(turns<3){turns++;sfx("blip");draw();if(turns>=3)sfx("ok");return false}mi.hidden=true;res();return true});
   });
 }
-function miniGuitar(){
+function miniGuitar(o){o=o||{};
   return new Promise(function(res){
     var mi=$("mini");mi.hidden=false;
-    mi.innerHTML="<div>Сыграй на гитаре!</div><div style='color:#8f83a8;font-size:.85em'>Жми A, когда нота в рамке</div>"+
+    mi.innerHTML="<div>"+(o.t||"Сыграй на гитаре!")+"</div><div style='color:#8f83a8;font-size:.85em'>"+(o.h||"Жми A, когда нота в рамке")+"</div>"+
       "<div id='gtr' style='position:relative;width:80%;height:3em;background:#2a2238;border:.25em solid #0d0b12;overflow:hidden'><div style='position:absolute;left:18%;top:0;bottom:0;width:2.4em;border:.25em solid #ffd23f;box-sizing:border-box'></div></div>"+
       "<div id='gres' style='min-height:1.6em;color:#ff9fc0'></div>";
     var box=$("gtr"),notes=[],total=8,hits=0,done=0,start=performance.now(),raf;
     var melody=[64,67,69,71,72,71,69,67];
-    for(var i=0;i<total;i++){var n=document.createElement("div");n.textContent="♪";n.style.cssText="position:absolute;top:.35em;font-size:1.8em;color:#ff6f9e";box.appendChild(n);notes.push({el:n,t:1.2+i*0.75,hit:false,gone:false,m:melody[i]})}
+    for(var i=0;i<total;i++){var n=document.createElement("div");n.textContent=o.g||"♪";n.style.cssText="position:absolute;top:.35em;font-size:1.8em;color:#ff6f9e";box.appendChild(n);notes.push({el:n,t:1.2+i*0.75,hit:false,gone:false,m:melody[i]})}
     function frame(){var now=(performance.now()-start)/1000;var bw=box.clientWidth;
       notes.forEach(function(n){var p=(n.t-now)/2.2;var xpos=bw*0.18+p*bw*0.9;n.el.style.left=xpos+"px";
         if(!n.hit&&!n.gone&&now>n.t+0.25){n.gone=true;n.el.style.opacity=.25;done++;$("gres").textContent="мимо...";}
@@ -1237,7 +1249,7 @@ async function apology(){
   ]});
   toast("Достижение: Прощён (почти) 🙏");
   await wait(1500);
-  await stageEnd();
+  await chapter7();
 }
 async function stageEnd(){
   save("end2");music("end");
@@ -1247,11 +1259,421 @@ async function stageEnd(){
 }
 
 
+/* ---------- stage 3 helpers ---------- */
+function ents(n){return G.ents.filter(function(e){return e.name===n})[0]}
+function blank(){G.map=buildMap({rows:["Z"]});G.objs=[];G.ents=[];G.follower=null}
+function heartPx(c,x,y,col){[".rr.rr.","rrrrrrr",".rrrrr.","..rrr..","...r..."].forEach(function(r,yy){for(var xx=0;xx<7;xx++)if(r.charAt(xx)==="r")px(c,x+xx,y+yy,1,1,col||"#ff6f9e")})}
+function bigHeart(c,cx,cy,s,col){c.fillStyle=col||"#ff6f9e";c.beginPath();c.moveTo(cx,cy+s*0.9);c.bezierCurveTo(cx-s*1.6,cy-s*0.2,cx-s*0.6,cy-s*1.3,cx,cy-s*0.4);c.bezierCurveTo(cx+s*0.6,cy-s*1.3,cx+s*1.6,cy-s*0.2,cx,cy+s*0.9);c.fill()}
+function heartsRain(c,t){for(var i=0;i<26;i++){var x=(i*37)%W,y=((t*30+i*23)%170)-10;heartPx(c,x,y,i%3?"#ff6f9e":"#ffd23f")}}
+function sitters(c,x,y,a,b){c.drawImage(SPR[a+"B"]||SPR[a+"F"],x,y);c.drawImage(SPR[b+"B"]||SPR[b+"F"],x+12,y)}
+/* «Наша остановка»: bench by her house, one more heart each time */
+var STOP_HEARTS=0;
+function stopView(c,t,n,sky2){
+  sky(c,sky2||["#0e1430","#151c40","#1d2550","#27305e"]);stars(c,t,18);
+  px(c,0,96,W,48,"#2a2840");px(c,0,96,W,2,"#3a3858");px(c,0,120,W,24,"#3b3a46");for(var i=0;i<W;i+=20)px(c,i+6,131,10,2,"#d8d8c0");
+  for(i=0;i<5;i++){var bx=6+i*34;px(c,bx,52,22,44,"#1f1d36");for(var k=0;k<6;k++)if((i+k)%2)px(c,bx+4+(k%2)*8,58+Math.floor(k/2)*12,4,4,"#ffd57a")}
+  px(c,40,58,80,4,"#9aa3ad");px(c,42,62,2,40,"#7a838e");px(c,116,62,2,40,"#7a838e");px(c,44,62,72,26,"rgba(160,200,230,.18)");
+  px(c,96,66,14,10,"#ffd23f");px(c,98,68,10,6,"#2b2238");c.fillStyle="#ffd23f";c.font="5px monospace";c.fillText("BUS",98,73);
+  px(c,50,94,56,4,"#a0683c");px(c,52,98,2,6,"#4a3a2a");px(c,102,98,2,6,"#4a3a2a");
+  sitters(c,62,72,"volk","him");
+  for(i=0;i<n;i++)heartPx(c,52+i*8,104,i===n-1&&Math.sin(t*6)>0?"#ffd23f":"#ff6f9e");
+  px(c,138,40,3,56,"#1b1626");px(c,134,38,11,3,"#1b1626");px(c,136,34,7,4,"#ffe9a0");c.fillStyle="rgba(255,233,160,.14)";c.beginPath();c.arc(139,36,16,0,7);c.fill();
+}
+async function ourStop(line,n){
+  STOP_HEARTS=n;try{localStorage.setItem("ni_hearts",String(n))}catch(e){}
+  await fade(true);blank();music("evening");
+  var sc=scene(function(c,t){stopView(c,t,n);caption(c,"Наша остановка",18)},60000,true);
+  await fade(false);
+  await say("",line);
+  toast("❤ на лавочке: "+n);await wait(1400);
+  sc.end();
+}
+/* calm meter: keep the heart between the lines by tapping A */
+function miniCalm(title){
+  return new Promise(function(res){
+    var mi=$("mini");mi.hidden=false;var v=40,good=0,t0=performance.now(),last=t0,fin=false,raf;
+    mi.innerHTML="<div>"+title+"</div><div style='color:#8f83a8;font-size:.85em'>Сердце колотится. Жми A, чтобы выдохнуть.<br>Держи в зелёной зоне.</div><div style='position:relative;width:80%;height:1.4em;background:#1f1b30;border:.2em solid #0d0b12'><div style='position:absolute;left:25%;width:35%;top:0;bottom:0;background:rgba(80,200,120,.35)'></div><div id='cm' style='position:absolute;top:-.2em;font-size:1.3em'>❤</div></div><div id='cr' style='color:#ff9fc0;min-height:1.4em'></div>";
+    function fr(now){var dt=(now-last)/1000;last=now;v+=dt*(22+Math.sin(now/300)*14);v=Math.max(0,Math.min(100,v));
+      var g=v>25&&v<60;if(g)good+=dt;$("cm").style.left="calc("+v+"% - .5em)";$("cm").style.color=g?"#9ee6a8":"#ff6b6b";
+      $("cr").textContent=g?"Спокойно... "+Math.min(8,Math.floor(good))+"/8":(v>=60?"Сейчас выдаст себя!":"Слишком спокоен — подозрительно");
+      if(good>=8||(now-t0)>22000){fin=true;var qi=aQueue.indexOf(h);if(qi>=0)aQueue.splice(qi,1);$("cr").textContent=good>=8?"Не подал вида. Почти.":"Ну... она, кажется, заметила.";setTimeout(function(){mi.hidden=true;res(good>=8)},1300);return}
+      raf=requestAnimationFrame(fr)}
+    raf=requestAnimationFrame(fr);
+    var h=function(){if(fin)return true;v-=9;sfx("blip");return false};onA(h);
+  });
+}
+/* press A n times with a label per press */
+function miniTaps(title,steps){
+  return new Promise(function(res){var mi=$("mini"),i=0;mi.hidden=false;
+    function draw(){mi.innerHTML="<div>"+title+"</div><div style='font-size:1.6em;color:#ff6f9e'>"+(i<steps.length?"🎀":"🎀✔")+"</div><div style='color:#ff9fc0'>"+(i<steps.length?"A — "+steps[i]:"Готово!")+"</div><div style='color:#6c6185'>"+i+"/"+steps.length+"</div>"}
+    draw();onA(function(){if(i<steps.length){i++;sfx(i<steps.length?"blip":"ok");draw();return false}mi.hidden=true;res();return true});
+  });
+}
+/* two "like" meters for a concert */
+function meters(title,a,b,stuck){
+  return new Promise(function(res){var mi=$("mini");mi.hidden=false;var t0=performance.now(),fin=false;
+    function bar(n,v){return "<div style='width:80%;text-align:left'>"+n+"</div><div style='width:80%;height:.9em;background:#1f1b30;border:.2em solid #0d0b12'><div style='height:100%;width:"+v+"%;background:#ff6f9e'></div></div>"}
+    var iv=setInterval(function(){var k=Math.min(1,(performance.now()-t0)/2500);var va=stuck?50+Math.sin(performance.now()/200)*3:k*100;
+      mi.innerHTML="<div>"+title+"</div>"+bar(a,stuck?va*k+(1-k)*10:va)+bar(b,stuck?(100-va)*k*0+va*k+(1-k)*10:va)+"<div style='color:#6c6185'>шкала «нравится»</div>";
+      if(k>=1&&!fin){fin=true;clearInterval(iv);setTimeout(function(){mi.hidden=true;res()},1500)}},80);
+  });
+}
+function concertMap(o){
+  var r=grid(14,12,"g");rect(r,0,0,14,3,"W");rect(r,0,11,14,1,"X");
+  var def={rows:r,wall:"#1a1430",wall2:"#151028",gfloor:o.floor||"#2a2340",gline:o.line||"#241e38",tint:o.tint||"rgba(30,0,60,.15)",objs:[],ents:[],triggers:[]};
+  var st={x:2,y:1,w:10,h:2,solid:true,z:-40};st.draw=function(c,x,y,t){px(c,x,y-12,160,44,"#120c22");px(c,x+4,y+22,152,8,"#3a2f58");
+    for(var i=0;i<8;i++){var a=Math.sin(t*2+i)*0.5;c.fillStyle=["rgba(255,111,158,.22)","rgba(79,216,255,.22)","rgba(255,210,63,.2)"][i%3];c.beginPath();c.moveTo(x+10+i*20,y-12);c.lineTo(x+10+i*20+a*40-14,y+26);c.lineTo(x+10+i*20+a*40+14,y+26);c.fill()}
+    c.font="bold 9px monospace";c.fillStyle=Math.sin(t*5)>-0.7?(o.col||"#ff6f9e"):"#4a2a45";c.fillText(o.sign,x+80-o.sign.length*2.8,y+2);
+    if(o.band)for(i=0;i<3;i++)px(c,x+50+i*24,y+10+(Math.sin(t*8+i)>0?0:1),6,12,"#0d0b12")};
+  def.objs.push(st);
+  var cr=o.crowd||[[2,6],[4,5],[6,7],[9,5],[11,6],[3,8],[8,8],[12,8],[5,9],[10,9]];
+  cr.forEach(function(p,i){def.ents.push({x:p[0],y:p[1],spr:i%2?"fan":"fan2",dir:"up",name:"fan"+i,onA:async function(){await say("",["*прыгает под музыку*","*снимает сторис*","Вау!","*подпевает мимо нот*"][i%4])}})});
+  return def;
+}
+
+/* ---------- chapter 7: three hours at Sairan ---------- */
+var SAIRAN_ROWS=(function(){var r=grid(16,12,".");rect(r,0,0,16,4,"~");rect(r,0,4,16,2,"P");rect(r,0,11,16,1,"#");
+  [[1,7],[4,9],[12,8],[14,10],[8,10],[2,10]].forEach(function(p){put(r,p[0],p[1],"#")});return r})();
+function oDuck(o){o.draw=function(c,x,y,t){var dx=Math.round(Math.sin(t*0.8+o.x)*3);px(c,x+4+dx,y+8,8,5,"#f4f1ea");px(c,x+9+dx,y+5,4,4,"#2f8a52");px(c,x+13+dx,y+7,2,1,"#ffb13b");px(c,x+3+dx,y+12,10,1,"#7cc3ef")};o.solid=false;o.z=-6;return o}
+function oKiosk(o){o.draw=function(c,x,y){px(c,x,y-14,32,30,"#8b5a3c");px(c,x-2,y-18,36,6,"#ff6f9e");for(var i=0;i<6;i++)px(c,x-2+i*6,y-18,3,6,"#ffffff");px(c,x+4,y-8,24,10,"#2b2238");c.fillStyle="#ffd23f";c.font="6px monospace";c.fillText("COFFEE",x+5,y-1)};o.solid=true;o.w=2;o.h=1;return o}
+function oSails(o){o.draw=function(c,x,y){px(c,x,y-20,48,36,"#d9d4ca");px(c,x,y-20,48,3,"#b8b2a8");for(var i=0;i<5;i++)px(c,x+4+i*9,y-12,5,7,"#9fd3ff");
+  c.fillStyle="#c0392b";c.beginPath();c.moveTo(x+30,y-40);c.lineTo(x+30,y-22);c.lineTo(x+44,y-22);c.fill();c.beginPath();c.moveTo(x+28,y-36);c.lineTo(x+28,y-22);c.lineTo(x+18,y-22);c.fill();px(c,x+29,y-42,1,22,"#5a3a22");
+  c.fillStyle="#2b2238";c.font="5px monospace";c.fillText("АЛЫЕ ПАРУСА",x+3,y+12)};o.solid=true;o.w=3;o.h=1;return o}
+function oRunners(o){o.draw=function(c,x,y,t){for(var i=0;i<3;i++){var rx=((t*40+i*70)%300)-40;var bob=Math.sin(t*14+i)>0?1:0;px(c,rx,y+2-bob,6,6,"#f7d6c2");px(c,rx-1,y+8-bob,8,7,["#4aa3df","#ff6f9e","#ffd23f"][i]);px(c,rx,y+15,2,3,"#2b2238");px(c,rx+5,y+15,2,3,"#2b2238")}};o.solid=false;o.z=-3;return o}
+async function chapter7(){
+  save("ch7");G.playerSpr="sum";G.follower=null;G.fx=null;G.onStep=null;
+  await fade(true);
+  var def={rows:SAIRAN_ROWS.slice(),water:true,objs:[],ents:[],triggers:[]};
+  def.objs.push(oSails({x:6,y:6,name:"sails"}));def.objs.push(oKiosk({x:12,y:6,name:"kiosk"}));
+  [[2,3],[4,2],[9,3]].forEach(function(p){def.objs.push(oDuck({x:p[0],y:p[1],name:"duck"}))});
+  def.objs.push(oRunners({x:0,y:4}));def.objs.push(oBench({x:3,y:6,name:"bench"}));
+  load(def,7,8,"up");chap("ГЛ.7");
+  await card("ГЛАВА 7","Три часа на Сайране · 4 августа 2026",3000);
+  await fade(false);music("park");
+  var F=G.flags;F.wait=0;F.done={};
+  function clock(){chap("⏱ жду "+Math.floor(F.wait/60)+":"+(F.wait%60?"30":"00"))}
+  clock();
+  await talk([["Питерский","Сайран, «Алые паруса». Белая кепка, поло, шорты — выгляжу отлично."],["Питерский","Она сказала, скоро будет."]]);
+  goal("Занять себя: утки, кофе, бегуны (0/3)");
+  async function pass(k,lines){
+    if(F.done[k]){await say("Питерский","Это я уже делал. Её всё нет.");return}
+    F.done[k]=true;await talk(lines);F.wait+=60;clock();
+    var n=Object.keys(F.done).length;
+    await say("","*смотрит в телефон*");
+    if(n<3){await phone({name:"Волк",date:"4 августа",msgs:[n===1?{t:"Уже выхожу!",time:"18:05"}:{t:"Чуть-чуть задерживаюсь 🙏",time:"19:10"}]});goal("Занять себя: утки, кофе, бегуны ("+n+"/3)");return}
+    F.wait=170;clock();goal("");
+    await phone({name:"Волк",date:"4 августа",msgs:[{t:"Я тут! Где ты?",time:"20:50"}]});
+    await arrive();
+  }
+  G.map.tileA={"~":function(){return pass("ducks",[["Питерский","Утки. Привет, утки. Вы тоже кого-то ждёте?"],["","Утки съели всю булку и уплыли."]])}};
+  G.objs.forEach(function(o){
+    if(o.name==="duck")o.onA=G.map.tileA["~"];
+    if(o.name==="kiosk")o.onA=function(){return pass("coffee",[["Бариста","Вам что?"],["Питерский","Американо. И... подержите второй, я жду человека."],["Бариста","Он остынет."],["Питерский","Значит, будет третий."]])};
+    if(o.name==="bench")o.onA=function(){return pass("run",[["Питерский","Посчитаю бегунов. Раз... два... семь..."],["Питерский","...сорок три. Один из них пробежал мимо меня уже трижды."]])};
+    if(o.name==="sails")o.onA=async function(){await say("","«Алые паруса». Тут вы договорились встретиться.")};
+  });
+  async function arrive(){
+    var v=Ent({x:7,y:11,spr:"volk",dir:"up",name:"volk"});G.ents.push(v);v.y=10;v.px=7*TS;v.py=10*TS;
+    await walkEnt(v,["up"]);await waitStill(v);
+    await talk([["Волк","Приве-е-ет. Прости. Я немножко опоздала."],["Питерский","Немножко. На три часа."],["Волк","Зато я в чёрном. Как всегда."],["Питерский","Пойдём уже пить кофе. Третий за вечер."]]);
+    G.ents.splice(G.ents.indexOf(v),1);
+    var pp=G.player;G.playerSpr="volk";pp.spr="volk";
+    var him=Ent({x:pp.x,y:pp.y,spr:"sum",dir:pp.dir,name:"Питерский"});G.ents.push(him);setFollower(him);
+    pp.x=7;pp.y=10;pp.px=7*TS;pp.py=10*TS;him.x=7;him.y=11;him.px=7*TS;him.py=11*TS;
+    toast("Теперь ты — Волк");chap("САЙРАН");goal("Дойти с ним до кофейни");
+    G.objs.forEach(function(o){if(o.name==="kiosk")o.onA=async function(){
+      await talk([["Волк","Мне раф. Без сахара."],["Питерский","Я запомню."],["","Вы гуляете вдоль озера, пока не стемнело."]]);
+      album("sairan","Сайран");
+      await chapter7b()}});
+  }
+}
+function canalView(c,t){sky(c,["#0e1430","#141b3d","#1a2348","#202a54"]);stars(c,t,22);
+  px(c,0,84,W,60,"#1c2a52");for(var i=0;i<30;i++)px(c,(i*29+Math.floor(t*8))%W,88+(i*13)%50,4,1,"#2f4588");
+  px(c,0,76,W,8,"#4a4458");px(c,0,76,W,1,"#6a6478");
+  for(i=0;i<5;i++){var lx=10+i*36;px(c,lx,44,2,32,"#1b1626");px(c,lx-3,40,8,4,"#ffe9a0");c.fillStyle="rgba(255,233,160,.15)";c.beginPath();c.arc(lx+1,42,12,0,7);c.fill();for(var k=0;k<5;k++)px(c,lx-1+(k%2),92+k*6,3,2,"rgba(255,233,160,.45)")}
+  var wx=20+((t*10)%130);c.drawImage(SPR.volkF,Math.round(wx),56);c.drawImage(SPR.sumF,Math.round(wx)+13,56);
+  caption(c,"Ночная прогулка у канала",136)}
+async function chapter7b(){
+  await fade(true);blank();G.playerSpr="volk";
+  await fade(false);music("evening");
+  await phone({name:"Питерский",date:"август",msgs:[
+    {t:"Дошла?",time:"23:40"},{me:1,t:"Дошла) Спасибо за кофе",time:"23:41"},{t:"За три кофе",time:"23:41"},{me:1,t:"😂😂",time:"23:41"},
+    {t:"Завтра гуляем?",time:"23:42"},{me:1,t:"Гуляем",time:"23:42"}]});
+  await say("","Переписка становится частой и тёплой.");
+  await scene(canalView,7000);
+  await ourStop("Он провожает её до остановки у дома. Лавочка. «Ну, пока?» — и ещё полчаса разговоров.",1);
+  await chapter8();
+}
+
+/* ---------- chapter 8: stand-up and the downpour ---------- */
+var HALL_ROWS=(function(){var r=grid(12,10,"g");rect(r,0,0,12,1,"W");rect(r,0,9,12,1,"X");return r})();
+var RAIN_ROWS=(function(){var r=grid(10,16,"P");rect(r,0,0,1,16,"#");rect(r,9,0,1,16,"#");
+  [[3,12],[6,10],[2,8],[5,7],[7,5],[3,4],[6,3]].forEach(function(p){put(r,p[0],p[1],"u")});return r})();
+async function chapter8(){
+  save("ch8");G.playerSpr="volk";G.follower=null;G.fx=null;G.onStep=null;
+  await fade(true);
+  var def={rows:HALL_ROWS.slice(),wall:"#2a1a2a",wall2:"#22152a",gfloor:"#3a2a3a",gline:"#332434",tint:"rgba(20,0,30,.2)",objs:[],ents:[],triggers:[]};
+  var stage={x:4,y:1,w:4,h:1,solid:true};stage.draw=function(c,x,y,t){px(c,x,y,64,14,"#5a3a2a");px(c,x,y,64,2,"#8b5a3c");c.fillStyle="rgba(255,233,160,.18)";c.beginPath();c.arc(x+32,y,22,0,7);c.fill();px(c,x+30,y-12,2,14,"#1b1626");px(c,x+28,y-14,6,3,"#3a3a3a")};
+  def.objs.push(stage);
+  for(var yy=4;yy<8;yy+=2)for(var xx=1;xx<11;xx++)if(xx!==5&&xx!==6)def.objs.push(oBench({x:xx,y:yy}));
+  def.ents.push({x:6,y:2,spr:"comic",dir:"down",name:"comic"});
+  def.ents.push({x:7,y:5,spr:"him",dir:"up",name:"him"});
+  load(def,6,8,"up");chap("ГЛ.8");
+  await card("ГЛАВА 8","Стендап и ливень · лето 2026",3000);
+  await fade(false);music(null);
+  await talk([["Питерский","Я взял билеты на стендап. Твоё место рядом со мной."]]);
+  goal("Сесть рядом с ним");
+  G.map.triggers.push({x:6,y:5,w:1,h:1,run:async function(){
+    goal("");face(G.player,"up");
+    await talk([["Комик","Добрый вечер! Есть тут пары?"],["Питерский","*шёпотом* Мы не пара."],["Волк","*шёпотом* Пока."],["Комик","Тогда начнём!"]]);
+    var h=await miniGuitar({t:"Смейся в такт шуткам!",h:"Жми A, когда «ХА» в рамке",g:"ХА"});
+    await talk([["Комик",h>=5?"Девушка в третьем ряду — лучший зритель года!":"Тяжёлый зал. Но я вас люблю."],["Волк","Я чуть не умерла со смеху."],["Питерский","Я смотрел, как ты смеёшься. Это было смешнее."]]);
+    album("standup","Стендап");
+    await rainWalk();
+  }});
+}
+async function rainWalk(){
+  await fade(true);
+  await card("Через несколько дней","ливень над Алматой",2400);
+  blank();await fade(false);music("rain");
+  await phone({name:"Питерский",date:"сегодня",msgs:[{t:"Очень соскучился, хочу увидеться",time:"19:12",d:1400},{me:1,t:"Там же ливень!",time:"19:13"},{t:"И что?)",time:"19:13"},{me:1,t:"Выхожу",time:"19:14"}]});
+  await fade(true);
+  var def={rows:RAIN_ROWS.slice(),pave:"#5a6070",pave2:"#4e5464",tint:"rgba(20,30,60,.35)",objs:[],ents:[],triggers:[]};
+  var metro={x:3,y:0,w:4,h:1,solid:true};metro.draw=function(c,x,y){px(c,x,y-6,64,22,"#3a3a46");px(c,x+20,y-4,24,16,"#14121f");c.fillStyle="#ff3b3b";c.font="bold 12px monospace";c.fillText("М",x+27,y+8)};
+  def.objs.push(metro);
+  load(def,5,15,"up");G.fx=rainFx;
+  var him=Ent({x:5,y:15,spr:"him",dir:"up",name:"Питерский"});G.ents.push(him);setFollower(him);him.y=15;
+  G.player.y=14;G.player.py=14*TS;
+  chap("ЛИВЕНЬ");await fade(false);
+  var F=G.flags;F.splash=0;
+  await talk([["Волк","Мы промокнем до нитки."],["Питерский","Уже. Прыгай через лужи — до метро!"]]);
+  goal("Дойти до метро, обходя лужи");
+  G.onStep=function(p){if(tileAt(p.x,p.y)==="u"){F.splash++;sfx("fire");toast(["Плюх! 💦","Носки всё","Ну всё, мокрая насквозь","Да какая уже разница 😂"][Math.min(3,F.splash-1)])}};
+  G.map.triggers.push({x:3,y:1,w:4,h:1,run:async function(){
+    G.onStep=null;goal("");
+    await talk([["Волк",F.splash?"Луж: "+F.splash+". Я как после стирки.":"Ни одной лужи! Я ниндзя."],["Питерский","Зато увиделись."],["Волк","Зато увиделись."]]);
+    G.fx=null;await ourStop("Мокрые, смешные — и всё равно до остановки у её дома. Ещё одно сердечко.",2);
+    await chapter9();
+  }});
+}
+/* rain puddle tile */
+TILE_EXTRA.u=function(c,x,y,map){px(c,x,y,16,16,map.pave||"#5a6070");px(c,x+2,y+4,12,8,"#3d5a8a");px(c,x+4,y+5,6,1,"#7ca3d8");px(c,x+3,y+10,9,1,"#2d4570")};
+
+/* ---------- chapter 9: Rassvet ---------- */
+async function chapter9(){
+  save("ch9");G.playerSpr="him";G.follower=null;G.fx=null;G.onStep=null;
+  await fade(true);
+  var def=concertMap({sign:"RASSVET",col:"#ffb38a",tint:"rgba(60,20,40,.12)",band:true});
+  def.ents.push({x:11,y:9,spr:"dress",dir:"left",name:"volk"});
+  load(def,2,10,"up");chap("ГЛ.9");
+  await card("ГЛАВА 9","Rassvet · конец августа 2026",3000);
+  await fade(false);music("park");
+  await say("Питерский","Концерт Rassvet. Где же она?");
+  goal("Найти её в толпе");
+  var V=ents("volk");
+  V.onA=async function(){
+    goal("");face(V,oppositeDir(G.player.dir));music(null);
+    await scene(function(c,t){px(c,0,0,W,H,"#1a0f22");var b=1+Math.max(0,Math.sin(t*7))*0.25;bigHeart(c,80,70,40*b,"rgba(255,111,158,.25)");
+      c.save();c.translate(80,60);c.scale(3,3);c.drawImage(SPR.dressF,-8,-12);c.restore();
+      caption(c,"Пыльно-розовое платье. Жемчужный чокер.",128);c.font="bold 14px monospace";c.fillStyle="#ffd23f";if(t>1.5)c.fillText("ЁКНУЛО",52,22)},5200);
+    album("rassvet","Rassvet, платье");
+    await talk([["Волк","Привет! Ты чего так смотришь?"],["Питерский","Я? Никак. Обычно смотрю."]]);
+    music("park");
+    var ok=await miniCalm("Не подавай вида");
+    await say("Волк",ok?"Ты какой-то странный сегодня. Пойдём, концерт же!":"У тебя уши красные. Ты в порядке?");
+    await rassvetBench();
+  };
+}
+function parkBenchView(c,t,bow){sky(c,["#151a3a","#1d2348","#262c56","#2f3462"]);stars(c,t,20);
+  px(c,0,96,W,48,"#20402c");for(var i=0;i<8;i++){px(c,i*22,60,4,40,"#3a2a1a");c.fillStyle="#1f4a2a";c.beginPath();c.arc(i*22+2,56,14,0,7);c.fill()}
+  px(c,40,104,80,5,"#a0683c");px(c,40,96,80,3,"#a0683c");px(c,44,109,3,10,"#4a3a2a");px(c,113,109,3,10,"#4a3a2a");
+  c.drawImage(SPR.dressB,64,82);c.drawImage(SPR.himB,76,82);
+  if(bow){px(c,66,104,4,8,"#ff9fc0");px(c,62,106,4,3,"#ff6f9e");px(c,70,106,4,3,"#ff6f9e")}
+  if(t>1)heartPx(c,77,72+Math.round(Math.sin(t*3)),"#ff6f9e")}
+async function rassvetBench(){
+  await fade(true);blank();music("evening");
+  var bow=false;var sc=scene(function(c,t){parkBenchView(c,t,bow)},120000,true);
+  await fade(false);
+  await talk([["","После концерта — парк, скамейка."],["","Она впервые кладёт голову ему на плечо."],["Питерский","*приобнимает*"],["Питерский","Так. У меня есть розовая ленточка."],["Волк","Зачем тебе ленточка?"],["Питерский","Привяжу тебя к лавочке."]]);
+  await miniTaps("Завяжи бантик",["петелька","вторая петелька","затянуть"]);bow=true;
+  await talk([["Питерский","Всё. Теперь никуда не денешься."],["Волк","Дурак. *не отвязывается*"]]);
+  sc.end();
+  await ourStop("Ленточку она так и не сняла до самой остановки.",3);
+  await chapter10();
+}
+
+/* ---------- chapter 10: almost a kiss ---------- */
+async function chapter10(){
+  save("ch10");G.playerSpr="volk";G.follower=null;G.fx=null;G.onStep=null;
+  await fade(true);
+  var def=concertMap({sign:"ZOLOTO",col:"#ffd23f",floor:"#2a1f10",line:"#241a0c",tint:"rgba(60,40,0,.1)",band:true});
+  def.ents.push({x:6,y:9,spr:"him",dir:"up",name:"him"});
+  load(def,7,10,"up");chap("ГЛ.10");
+  await card("ГЛАВА 10","Почти поцелуй · 12 сентября 2026",3000);
+  await fade(false);music("park");
+  await talk([["","Концерт Zoloto. Потом бар. Потом клуб."],["Волк","Вечер, который не хочет заканчиваться."]]);
+  album("zoloto","Zoloto");
+  goal("Потанцевать с ним");
+  var Hm=ents("him");
+  Hm.onA=async function(){
+    goal("");face(Hm,oppositeDir(G.player.dir));
+    await talk([["Питерский","*обнимает*"],["Питерский","*тянется поцеловать*"]]);
+    var v=G.player,ox=v.x;await walkEnt(v,[G.player.dir==="left"||G.player.dir==="right"?"up":"left"]);await waitStill(v);
+    toast("Промах! Чмок в ухо 🙈");sfx("miss");
+    await talk([["Волк","Ты... в ухо?"],["Питерский","Я целился в ухо. Так и задумано."],["Волк","Ну-ну."]]);
+    await confess();
+  };
+}
+async function confess(){
+  await fade(true);blank();
+  await card("13 сентября","вечер",2200);
+  G.playerSpr="him";
+  var sc=scene(function(c,t){parkBenchView(c,t,false)},120000,true);
+  await fade(false);music("evening");
+  await talk([["Питерский","Слушай. Я, кажется, что-то к тебе чувствую."],["Волк","Ахах. Смешно. Хорошая шутка."]]);
+  var tries=0;
+  while(true){
+    var i=await choose("Волк: «Ты шутишь же?»",["Ну... да, шучу","Нет. Я серьёзно","Давай про погоду"]);
+    if(i===1)break;
+    tries++;await say("Волк",i===0?"Я так и знала.":"Погода хорошая. Ты что-то хотел сказать?");
+    await say("","(Дожми признание.)");
+  }
+  await talk([["Питерский","Я серьёзно. Ты мне нравишься."],["Волк","..."],["Волк","Это взаимно."],["Волк","И в следующий раз будь чуть увереннее."]]);
+  sc.end();
+  await terrenkur();
+}
+function terrenkurView(c,t,kiss){sky(c,["#0b1030","#11173c","#182048","#1f2752"]);stars(c,t,30);
+  px(c,0,40,W,50,"#1a2a1e");for(var i=0;i<10;i++){c.fillStyle="#14301c";c.beginPath();c.arc(i*18,44,12,0,7);c.fill()}
+  px(c,30,18,100,48,"#0d0b12");px(c,32,20,96,44,kiss?"#2a2a3a":"#3a5a8a");if(!kiss){px(c,40,40,30,20,"#ffd23f");px(c,90,30,30,30,"#ff6f9e");px(c,32,56,96,8,"#2a4a6a")}
+  px(c,0,90,W,54,"#22352a");px(c,20,96,40,2,"#cfc8b8");px(c,100,100,40,2,"#cfc8b8");
+  px(c,56,118,48,4,"#a0683c");px(c,58,122,2,8,"#4a3a2a");px(c,100,122,2,8,"#4a3a2a");
+  var gap=kiss?Math.max(0,8-Math.floor(t*4)):10;c.drawImage(SPR.volkF,62,100);c.drawImage(SPR.himF,62+6+gap,100);
+  if(kiss&&gap===0){heartsRain(c,t);bigHeart(c,76,96,10+Math.sin(t*6)*2)}
+  caption(c,kiss?"Теренкур":"Кино под открытым небом · Теренкур",138)}
+async function terrenkur(){
+  await fade(true);
+  await card("Теренкур","кино под открытым небом",2400);
+  await fade(false);music("night");
+  await scene(function(c,t){terrenkurView(c,t,false)},5000);
+  await talk([["","После фильма вы спускаетесь к скамейке."],["Питерский","Волк."],["Волк","М?"]]);
+  await scene(function(c,t){terrenkurView(c,t,true)},6500,true);
+  toast("Первый поцелуй 💋");
+  await talk([["Волк","..."],["Волк","Ты... вот это было уверенно."],["Питерский","Ты сама просила."]]);
+  album("terrenkur","Теренкур");
+  await ourStop("Она в шоке. Но счастливом. Сердечко на лавочке горит ярче остальных.",4);
+  await chapter11();
+}
+
+/* ---------- chapter 11: wait a little ---------- */
+var TERRACE_ROWS=(function(){var r=grid(14,11,"f");rect(r,0,0,14,2,"M");rect(r,0,2,14,1,"Q");rect(r,0,10,14,1,"X");return r})();
+async function chapter11(){
+  save("ch11");G.playerSpr="volk";G.follower=null;G.fx=null;G.onStep=null;
+  await fade(true);blank();chap("ГЛ.11");
+  await card("ГЛАВА 11","Подожди немного · 20 сентября 2026",3000);
+  await fade(false);music("park");
+  await say("","Концерт Доры.");
+  await meters("Концерт Доры","Волк","Питерский",true);
+  await talk([["Волк","Ну... не наше."],["Питерский","Не наше. Пойдём в кафе?"],["Волк","Вот это наше."]]);
+  album("dora","Концерт Доры");
+  var sc=scene(function(c,t){parkBenchView(c,t,false)},120000,true);
+  await talk([["Питерский","Я хочу не просто гулять. Я хочу отношений. С тобой."],["Волк","..."],["Волк","Нужно немного подождать."],["Питерский","Подожду. Я умею ждать. Три часа на Сайране — помнишь?"]]);
+  sc.end();
+  await fade(true);
+  STOP_HEARTS=5;var n=5;
+  var skies=[["#0e1430","#151c40","#1d2550","#27305e"],["#1c1a44","#3a2a5e","#6a4a7a","#b06a86"],["#5a6aa8","#a08ac0","#f0a8b0","#ffd0a0"]];
+  await fade(false);music("evening");
+  await scene(function(c,t){var k=Math.min(2,Math.floor(t/3));stopView(c,t,n,skies[k]);if(k===2){c.fillStyle="#ffd23f";c.beginPath();c.arc(150,92,10,0,7);c.fill()}caption(c,k<2?"Наша остановка":"До утра",18)},9500,true);
+  toast("❤ на лавочке: "+n);
+  await say("","Вы просидели на лавочке у её дома до самого рассвета.");
+  album("bench","Лавочка у остановки");
+  await shymbulak();
+}
+async function shymbulak(){
+  await fade(true);
+  G.playerSpr="him";
+  var def={rows:TERRACE_ROWS.slice(),floor:"f",sky:"#9fc3e8",objs:[],ents:[],triggers:[]};
+  [[3,5],[9,5],[6,7]].forEach(function(p){def.objs.push(oDesk({x:p[0],y:p[1],solved:true}))});
+  def.ents.push({x:6,y:4,spr:"yulia",dir:"down",name:"mom"});
+  def.ents.push({x:7,y:4,spr:"bomber",dir:"down",name:"volk"});
+  load(def,6,9,"up");chap("ШЫМБУЛАК");
+  G.fx=function(c,t){for(var i=0;i<24;i++)px(c,(i*41+Math.floor(t*12))%W,(i*29+Math.floor(t*25))%48,1,1,"#ffffff")};
+  await card("26 сентября","Шымбулак · знакомство с мамой",2800);
+  await fade(false);music("home");
+  await talk([["Волк","Мам, это он. Питерский."],["Волк","Веди себя хорошо. Я в бомбере и с косичками — я на нервах."]]);
+  goal("Поздороваться с Юлией Викторовной");
+  var M=ents("mom");
+  M.onA=async function(){
+    if(G.flags.mom)return;G.flags.mom=true;goal("");
+    var rounds=[
+      {q:"Юлия Викторовна: «Ну, здравствуй. Как тебя зовут-то по-настоящему?»",o:["Питерский, просто Питерский","Представиться по имени и сказать «Очень приятно»","Эээ... а можно мне чай?"],ok:1,a:["Остроумно. Но я спросила имя.","Очень приятно. Вежливый.","Чай будет. Сначала имя."]},
+      {q:"«И давно вы знакомы?»",o:["Десять лет. Она написала мне первая","Пару месяцев","Не помню"],ok:0,a:["Десять лет? Ничего себе.","Хм. Мне говорили иначе.","Не помнит он..."]},
+      {q:"«А чем она тебе нравится?»",o:["Она красивая","Смешная, честная — и коня на бегу остановит","Она меня кормит"],ok:1,a:["Это правда. Но мало.","*смеётся* Это точно она.","Она?! Кормит?!"]}
+    ];
+    for(var r=0;r<rounds.length;r++){var R=rounds[r];var i;
+      do{i=await choose(R.q,R.o);await say("Юлия Викторовна",R.a[i]);if(i!==R.ok)await say("","(Попробуй ответить иначе.)")}while(i!==R.ok)}
+    await talk([["Юлия Викторовна","Ну что ж. Берегите друг друга."],["Волк","*выдыхает*"],["Волк","Мама одобрила. Наверху даже снег пошёл от радости."]]);
+    album("mama","Шымбулак с мамой");
+    G.fx=null;
+    await chapter12();
+  };
+}
+
+/* ---------- chapter 12: «I love you too» ---------- */
+var BAR_ROWS=(function(){var r=grid(12,10,"g");rect(r,0,0,12,1,"W");rect(r,0,1,12,1,"V");put(r,3,1,"N");put(r,8,1,"N");rect(r,0,9,12,1,"X");put(r,5,9,"D");rect(r,1,2,10,1,"O");return r})();
+async function chapter12(){
+  save("ch12");G.playerSpr="him";G.follower=null;G.fx=null;G.onStep=null;
+  await fade(true);blank();chap("ГЛ.12");
+  await card("ГЛАВА 12","«Я тебя тоже» · 3 октября 2026",3000);
+  await fade(false);music("park");
+  var cdef=concertMap({sign:"SULTAN",col:"#ffd23f",band:true});
+  load(cdef,7,10,"up");
+  await talk([["","Концерт в честь дня рождения компании Sultan."],["","Тот самый Sultan: макароны, мука."],["Питерский","Ей бы понравилось: мука — и никто не заставляет готовить."]]);
+  await phone({name:"Мама",date:"3 октября",msgs:[{t:"Сынок, мы хотим познакомиться с твоей девушкой",time:"21:30"},{t:"Мы в баре рядом. Все",time:"21:30"},{me:1,t:"...все?",time:"21:31"},{t:"Все 😊",time:"21:31"}]});
+  await fade(true);
+  var def={rows:BAR_ROWS.slice(),wall:"#2a1e1a",wall2:"#22181a",gfloor:"#3a2a22",gline:"#33241e",tint:"rgba(40,20,0,.15)",objs:[],ents:[],triggers:[]};
+  def.objs.push(oDesk({x:5,y:5,solved:true}));def.objs.push(oDesk({x:6,y:5,solved:true}));
+  def.ents.push({x:4,y:5,spr:"dad",dir:"right",name:"dad"});def.ents.push({x:7,y:5,spr:"mom",dir:"left",name:"mom"});
+  def.ents.push({x:5,y:4,spr:"bro",dir:"down",name:"bro"});def.ents.push({x:6,y:4,spr:"sis",dir:"down",name:"sis"});
+  def.ents.push({x:5,y:6,spr:"volk",dir:"up",name:"volk"});
+  load(def,6,7,"up");chap("БАР");
+  await fade(false);music("school");
+  await talk([["Питерский","Знакомьтесь. Это Волк."],["","Все в чёрном. Как на подбор."]]);
+  var qs=[["Станислав Владимирович","Ну, рассказывай. Чем занимаешься?"],["Татьяна Геннадьевна","А готовить любишь?"],["Ярослав","А он тебе не надоел ещё?"],["Ксюша","А правда, что ты его три часа ждать заставила?"]];
+  var ans=["Работала поваром. Готовить не люблю.","Нет. Совсем. Но умею.","Пока нет. Но он старается.","Это была проверка. Прошёл."];
+  var nerv=10,mi=$("mini");
+  function bar(){mi.hidden=false;mi.style.background="transparent";mi.style.pointerEvents="none";mi.style.justifyContent="flex-start";mi.innerHTML="<div style='margin-top:2.2em;width:70%;font-size:.8em;text-align:left;color:#ffd23f'>волнение Питерского</div><div style='width:70%;height:.8em;background:#1f1b30;border:.2em solid #0d0b12'><div style='height:100%;width:"+nerv+"%;background:#ff6b6b'></div></div>"}
+  for(var i=0;i<qs.length;i++){nerv+=22;bar();sfx("buzz");await say(qs[i][0],qs[i][1]);await say("Волк",ans[i])}
+  await say("","Волнение Питерского: 98%. Волк: спокойна, как скала.");
+  mi.hidden=true;mi.style.cssText="";
+  album("family","Вечер с семьёй");
+  await fade(true);blank();music("night");
+  var sc=scene(function(c,t){stopView(c,t,5,["#0a0d26","#0f1433","#151b42","#1c2352"])},120000,true);
+  await fade(false);
+  await talk([["","Ночь. Вы вдвоём сидите на улице."],["Питерский","Я тебя люблю."],["Волк","Что сказал?"]]);
+  var i2;
+  do{i2=await choose("Волк: «Что. Ты. Сказал?»",["Говорю, люблю... тебе чай брать?","Ничего, тебе показалось","Я люблю тебя"]);
+    if(i2!==2)await say("Волк",i2===0?"Не уводи тему.":"Мне не показалось. Повтори.")}while(i2!==2);
+  await talk([["Питерский","Я люблю тебя."],["Волк","*тёплая улыбка*"],["Волк","Я тебя тоже..."]]);
+  sc.end();
+  toast("«Я тебя тоже» ❤");
+  await scene(function(c,t){px(c,0,0,W,H,"#1a0f22");heartsRain(c,t);var j=Math.abs(Math.sin(t*8))*10;c.save();c.translate(80,80-j);c.scale(3,3);c.drawImage(SPR.himF,-8,-12);c.restore();caption(c,"Танец радости!",132)},2500);
+  var h=await miniGuitar({t:"Танец радости!",h:"Жми A в ритм",g:"💃"});
+  await say("Питерский",h>=5?"Я лучший танцор Алматы.":"Танцую как умею. Зато от души.");
+  await stage3End();
+}
+async function stage3End(){
+  save("end3");music("end");
+  await card("КОНЕЦ ЭТАПА 3","Квиз, «ДЕСЯТКа» и эпилог —<br>совсем скоро",6000);
+  $("start").hidden=false;$("bCont").hidden=false;
+  $("start").querySelector("h1").innerHTML="ПРОДОЛЖЕНИЕ<br>СЛЕДУЕТ";
+}
+
 /* ---------- start ---------- */
 function begin(fn){audioInit();G.ready=true;$("start").hidden=true;G.flags={};INV=[];G.follower=null;run(fn)}
-window.__T.go=function(n){begin({astana:astana,bridges:bridges,chapter4:chapter4,chapter3:chapter3,chapter6:chapter6,apology:apology}[n])};
+window.__T.view=function(n){G.fx=function(c,t){({stop:function(){stopView(c,t,3)},terr:function(){terrenkurView(c,t,true)},bench:function(){parkBenchView(c,t,true)},canal:function(){canalView(c,t)}})[n]()}};
+window.__T.go=function(n){begin({astana:astana,bridges:bridges,chapter4:chapter4,chapter3:chapter3,chapter6:chapter6,apology:apology,chapter7:chapter7,chapter8:chapter8,chapter9:chapter9,chapter10:chapter10,chapter11:chapter11,chapter12:chapter12,rainWalk:rainWalk,shymbulak:shymbulak}[n])};
 $("bStart").addEventListener("click",function(){begin(prologue)});
-var RESUME={ch1:chapter1,end1:chapter2,ch2:chapter2,ch3:chapter3,ch4:chapter4,ch5:chapter5,ch6:chapter6,end2:chapter6};
+var RESUME={ch1:chapter1,end1:chapter2,ch2:chapter2,ch3:chapter3,ch4:chapter4,ch5:chapter5,ch6:chapter6,end2:chapter7,ch7:chapter7,ch8:chapter8,ch9:chapter9,ch10:chapter10,ch11:chapter11,ch12:chapter12,end3:chapter12};
 $("bCont").addEventListener("click",function(){var k=loadSave();begin(RESUME[k]||chapter1)});
 var sv=loadSave();if(RESUME[sv])$("bCont").hidden=false;
 })();
