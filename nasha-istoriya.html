@@ -873,8 +873,9 @@ async function blackWeeks(){
     if(F.wk<3){goal("Побыть дома ("+F.wk+"/3)");await card("Неделя "+(F.wk+1),F.wk===1?"всё ещё дождь":"тише, чем обычно",1800);return}
     goal("");await card("Неделя 4","",1500);
     await talk([["Волк","..."],["Волк","Ладно."]]);
-    var ph=oPhone({x:3,y:5,name:"phone"});G.objs.push(ph);goal("Взять телефон (на полу)");
-    ph.onA=async function(){ph.hidden=true;goal("");await unblock();};
+    var ph=oPhone({x:6,y:4,name:"phone"});ph.solid=true;G.objs.push(ph);goal("Телефон на полу: подойди и нажми A");
+    ph.onA=async function(){if(ph.hidden)return;ph.hidden=true;ph.solid=false;G.onStep=null;goal("");await unblock();};
+    G.onStep=function(p){if(!ph.hidden&&Math.abs(p.x-ph.x)+Math.abs(p.y-ph.y)<=1)run(ph.onA)};
   }
   G.objs.forEach(function(o){if(notes[o.name])o.onA=function(){return step(o.name)}});
   G.map.tileA={N:function(){return step("win")}};
