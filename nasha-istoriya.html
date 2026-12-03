@@ -1759,9 +1759,9 @@ async function epilogue(){
 }
 function realRose(){
   return new Promise(function(res){var mi=$("mini");mi.hidden=false;mi.style.background="rgba(18,14,28,.95)";
-    mi.innerHTML="<div style='font-size:3em'>🌹</div><div style='line-height:1.8;width:88%'>Питерский что-то прячет за спиной...</div><div style='color:#ff9fc0;line-height:1.8;width:88%'>Посмотри на него<br>в жизни</div><div style='color:#6c6185;margin-top:1em'>A — далее</div>";
+    mi.innerHTML="<div style='font-size:3em'>🎁</div><div style='line-height:1.8;width:88%'>Питерский что-то прячет за спиной...</div><div style='color:#ff9fc0;line-height:1.8;width:88%'>Открой то, что он тебе дал</div><div style='color:#ffd23f;line-height:1.8;width:88%;font-size:.85em'>И не жми «Далее», пока не откроешь и не посмотришь</div><div style='color:#6c6185;margin-top:1em'>A — далее</div>";
     var t0=performance.now();
-    onA(function(){if(performance.now()-t0<2500)return false;mi.hidden=true;mi.style.background="";res();return true});
+    onA(function(){if(performance.now()-t0<6000)return false;mi.hidden=true;mi.style.background="";res();return true});
   });
 }
 function albumView(){
