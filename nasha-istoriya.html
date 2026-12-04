@@ -63,6 +63,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;f
 .call div{flex:1;aspect-ratio:3/4;border:.25em solid #0d0b12;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:.4em;font-size:.7em;line-height:1.4}
 #toast{position:absolute;left:50%;top:2.4em;transform:translateX(-50%);background:#2b2238;border:.25em solid #ffd23f;color:#ffd23f;padding:.5em .8em;font-size:.72em;white-space:nowrap;line-height:1.3;animation:tin .3s}
 @keyframes tin{from{transform:translate(-50%,-1em);opacity:0}}
+.capt{position:absolute;left:50%;transform:translateX(-50%);background:rgba(18,14,28,.88);color:#fff;padding:.5em .8em;font-size:1.05em;line-height:1.55;text-align:center;width:max-content;max-width:92%;z-index:3;pointer-events:none;border:.18em solid #ff6f9e;text-shadow:1px 1px 0 #000}
+#captb{font-size:1.7em;color:#ffd23f;border:0;background:none;text-shadow:3px 3px 0 #000,-1px -1px 0 #000}
 #mini{position:absolute;inset:0;background:rgba(18,14,28,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;text-align:center;font-size:.8em;pointer-events:auto}
 #start{position:absolute;inset:0;background:#120e1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3em;text-align:center;pointer-events:auto;padding:1em}
 #start h1{margin:0;font-size:1.7em;line-height:1.4;font-weight:400;color:#fff}
@@ -92,7 +94,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;f
     <div id="dlg" hidden><div id="dlgName"></div><div id="dlgText"></div><span id="dlgNext" hidden>▼</span></div>
     <div id="phone" hidden><div id="phHead"><i></i><span id="phName"></span></div><div id="phList"></div><div id="phInput"><span id="phTxt"></span><b id="phSend" hidden>▶</b></div></div>
     <div id="mini" hidden></div>
-    <div id="toast" hidden></div>
+    <div id="capt" class="capt" hidden></div><div id="captb" class="capt" hidden></div><div id="toast" hidden></div>
     <div id="card" hidden><h2 id="cardT"></h2><p id="cardS"></p></div>
     <div id="fade"></div>
     <div id="start">
@@ -468,7 +470,7 @@ function render(){
   }})});
   list.sort(function(a,b){return a.y-b.y}).forEach(function(it){it.d()});
   if(G.tint){ctx.fillStyle=G.tint;ctx.fillRect(0,0,W,H)}
-  if(G.fx)G.fx(ctx,G.t);
+  G.capSeen={};if(G.fx)G.fx(ctx,G.t);["capt","captb"].forEach(function(id){if(!G.capSeen[id]){var ce=$(id);if(!ce.hidden)ce.hidden=true}});
 }
 function loop(ts){var dt=Math.min(0.05,(ts-(last||ts))/1000);last=ts;update(dt);render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
@@ -811,7 +813,7 @@ function scene(draw,ms,noskip){
 function rainFx(c,t){for(var i=0;i<40;i++){var x=(i*37+Math.floor(t*60)*3)%170-5,y=(i*53+Math.floor(t*140))%150-6;px(c,x,y,1,4,"rgba(200,215,240,.55)")}}
 function sky(c,cols){var h=Math.ceil(H/cols.length);for(var i=0;i<cols.length;i++)px(c,0,i*h,W,h,cols[i])}
 function stars(c,t,n){for(var i=0;i<(n||30);i++){if(Math.sin(t*2+i)>-0.6)px(c,Math.floor(rnd(i,1)*W),Math.floor(rnd(1,i)*70),1,1,i%5?"#dfe6ff":"#ffe9b0")}}
-function caption(c,txt,y){c.font="7px monospace";var w=c.measureText(txt).width;px(c,(W-w)/2-4,y-8,w+8,11,"rgba(18,14,28,.7)");c.fillStyle="#ffffff";c.fillText(txt,(W-w)/2,y)}
+function caption(c,txt,y,big){var id=big?"captb":"capt";G.capSeen=G.capSeen||{};G.capSeen[id]=true;var el=$(id);if(el.textContent!==txt)el.textContent=txt;el.style.top=Math.max(2,(y-9)/H*100)+"%";if(el.hidden)el.hidden=false}
 
 /* Petersburg night, bascule bridge leaves raised by ang (0..78 deg) */
 var SPB=document.createElement("canvas");SPB.width=240;SPB.height=160;
@@ -1475,7 +1477,7 @@ async function chapter9(){
     goal("");face(V,oppositeDir(G.player.dir));music(null);
     await scene(function(c,t){px(c,0,0,W,H,"#1a0f22");var b=1+Math.max(0,Math.sin(t*7))*0.25;bigHeart(c,80,70,40*b,"rgba(255,111,158,.25)");
       c.save();c.translate(80,60);c.scale(3,3);c.drawImage(SPR.dressF,-8,-12);c.restore();
-      caption(c,"Пыльно-розовое платье. Жемчужный чокер.",128);c.font="bold 14px monospace";c.fillStyle="#ffd23f";if(t>1.5)c.fillText("ЁКНУЛО",52,22)},5200);
+      caption(c,"Пыльно-розовое платье. Жемчужный чокер.",128);if(t>1.5)caption(c,"ЁКНУЛО",22,true)},5200);
     album("rassvet","Rassvet, платье");
     await talk([["Волк","Привет! Ты чего так смотришь?"],["Питерский","Я? Никак. Обычно смотрю."]]);
     music("park");
@@ -1717,7 +1719,7 @@ async function quiz(){
   music(null);sfx("item");
   await say("Ведущий","Подсчёт... И побеждает команда «ДЕСЯТКа»!");
   music("end");
-  await scene(function(c,t){px(c,0,0,W,H,"#1a0f22");confetti(c,t);c.font="bold 11px monospace";c.fillStyle="#ffd23f";c.fillText("ДЕСЯТКа",50,52);c.font="7px monospace";c.fillStyle="#ffffff";c.fillText("победа! "+score+"/9 с первой попытки",24,70)},4500);
+  await scene(function(c,t){px(c,0,0,W,H,"#1a0f22");confetti(c,t);caption(c,"ДЕСЯТКа",48,true);caption(c,"Победа! "+score+"/9 с первой попытки",86)},4500);
   album("quiz","ДЕСЯТКа");
   await card("06.10.2026","С этого дня мы пара ❤",4200);
   STOP_HEARTS=12;
